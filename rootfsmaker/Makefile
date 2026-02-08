@@ -51,7 +51,8 @@ bb_rootfs:
 	cd rootfs && find . | cpio -o -H newc | gzip > ../$(ROOTFS)
 
 # 运行
-init_run: $(ROOTFS)
+init_run:
+	cd rootfs && find . | cpio -o -H newc | gzip > ../$(ROOTFS) && cd ..
 	qemu-system-i386 -kernel $(KERNEL_IMAGE) -initrd $(ROOTFS) -append "console=ttyS0 rdinit=/init" -m 256M -nographic
 
 bb_run: $(ROOTFS)
