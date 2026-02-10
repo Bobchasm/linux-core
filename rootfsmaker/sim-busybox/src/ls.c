@@ -1,10 +1,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <sys/mount.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <sys/sysmacros.h>
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
@@ -12,6 +8,11 @@
 #include <pwd.h>
 #include <grp.h>
 #include <errno.h>
+
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/sysmacros.h>
 
 
 /* 格式化文件大小 */

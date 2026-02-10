@@ -18,7 +18,7 @@ ROOTFS := initramfs.cpio.gz
 # sim-busybox 对象文件
 SIMBUSYBOX_OBJ_DIR = sim-busybox/obj
 
-# 主程序
+# 项目设置
 TARGET = init
 MAIN_SRC = init.c
 MAIN_OBJ = $(MAIN_SRC:.c=.o)
@@ -28,13 +28,13 @@ SIMBUSYBOX_SRC_DIR = sim-busybox/src
 SIMBUSYBOX_SRCS = $(wildcard $(SIMBUSYBOX_SRC_DIR)/*.c)
 SIMBUSYBOX_OBJS = $(patsubst $(SIMBUSYBOX_SRC_DIR)/%.c,$(SIMBUSYBOX_OBJ_DIR)/%.o,$(SIMBUSYBOX_SRCS))
 
-# 所有对象文件
+# 对象文件
 OBJS = $(MAIN_OBJ) $(SIMBUSYBOX_OBJS)
 
 # 构建规则
 all: $(SIMBUSYBOX_OBJ_DIR) $(TARGET)
 
-# 创建 sim-busybox 对象目录
+# 创建 sim-busybox 对象文件目录
 $(SIMBUSYBOX_OBJ_DIR):
 	mkdir -p $(SIMBUSYBOX_OBJ_DIR)
 
@@ -48,7 +48,6 @@ $(SIMBUSYBOX_OBJ_DIR)/%.o: $(SIMBUSYBOX_SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# 根文件系统构建
 init_rootfs: $(TARGET)
 	sudo rm rootfs -rf
 	sudo cp rootfs_template rootfs -rf

@@ -1,9 +1,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <sys/mount.h>
-#include <sys/stat.h>
-#include <sys/types.h>
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
@@ -13,21 +10,27 @@
 #include <errno.h>
 #include <limits.h>
 
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+
 #include "_ls.h"
-#include "_echo.h"
 #include "_pwd.h"
 #include "_clear.h"
-#include "_cd.h"
 #include "_cat.h"
 #include "_mkdir.h"
 #include "_touch.h"
 #include "_rm.h"
-#include "_ps.h"
 #include "_cp.h"
 #include "_mv.h"
-#include "_tree.h"
+#include "_echo.h"
 #include "_grep.h"
 #include "_find.h"
+#include "_cd.h"
+#include "_tree.h"
+
+#include "_ps.h"
+
 
 static void setup_stdio(void)
 {
@@ -78,14 +81,10 @@ void parse_and_execute(char *cmd)
     /* 执行指令 */
     if (strcmp(args[0], "ls") == 0) 
         excute_ls(argc,args);
-    else if (strcmp(args[0], "echo") == 0)
-        execute_echo(argc,args);
     else if (strcmp(args[0], "pwd") == 0)
         execute_pwd(argc,args);
     else if (strcmp(args[0], "clear") == 0)
         execute_clear(argc,args);
-    else if (strcmp(args[0], "cd") == 0)
-        execute_cd(argc,args);
     else if (strcmp(args[0], "cat") == 0)
         execute_cat(argc,args);
     else if (strcmp(args[0], "mkdir") == 0)
@@ -94,26 +93,22 @@ void parse_and_execute(char *cmd)
         execute_touch(argc,args);
     else if (strcmp(args[0], "rm") == 0)
         execute_rm(argc,args);
-    else if (strcmp(args[0], "ps") == 0)
-        execute_ps(argc,args);
     else if (strcmp(args[0], "cp") == 0)
         execute_cp(argc,args);
     else if (strcmp(args[0], "mv") == 0)
         execute_mv(argc,args);
-    else if (strcmp(args[0], "tree") == 0)
-        execute_tree(argc,args);
+    else if (strcmp(args[0], "echo") == 0)
+        execute_echo(argc,args);
     else if (strcmp(args[0], "grep") == 0)
         execute_grep(argc,args);
     else if (strcmp(args[0], "find") == 0)
         execute_find(argc,args);
-
-
-
-
-
-
-
-
+    else if (strcmp(args[0], "cd") == 0)
+        execute_cd(argc,args);
+    else if (strcmp(args[0], "tree") == 0)
+        execute_tree(argc,args);
+    else if (strcmp(args[0], "ps") == 0)
+        execute_ps(argc,args);
 
     else if (strcmp(args[0], "exit") == 0) 
     {
@@ -123,22 +118,24 @@ void parse_and_execute(char *cmd)
     } 
     else if (strcmp(args[0], "help") == 0) 
     {
+        // 支持命令(顺序主要按常用程度)
         printf("Available commands:\n");
         ls_printSimHelp();
-        echo_printSimHelp();
+        cd_printSimHelp();
         pwd_printSimHelp();
         clear_printSimHelp();
-        cd_printSimHelp();
         cat_printSimHelp();
+        echo_printSimHelp();
         mkdir_printSimHelp();
-        touch_printSimHelp();
         rm_printSimHelp();
-        ps_printSimHelp();
         cp_printSimHelp();
         mv_printSimHelp();
-        tree_printSimHelp();
+        touch_printSimHelp();
         grep_printSimHelp();
         find_printSimHelp();
+        tree_printSimHelp();
+        ps_printSimHelp();
+
         printf("  help                Show this help\n");
         printf("  exit                Exit shell\n");
     }
@@ -162,12 +159,12 @@ void sim_shell(void)
 
     while (1) 
     {
+        // 展示当前工作目录
         if (getcwd(cwd, sizeof(cwd)) != NULL)
             printf("[%s] # ", cwd);
         else 
             printf("[?] # ");
         
-
 
         if (fgets(buf, sizeof(buf), stdin) == NULL) 
         {
@@ -194,6 +191,7 @@ int main(void)
     printf("Hello World from glibc dynamic init!\n");
     fflush(stdout);
 
+    // 模拟busybox程序
     sim_shell();
 
     for (;;)

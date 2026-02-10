@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <sys/stat.h>
-#include <sys/types.h>
 #include <dirent.h>
 #include <errno.h>
+
+#include <sys/stat.h>
+#include <sys/types.h>
+
 
 #define MAX_DEPTH 20  // 最大递归深度
 

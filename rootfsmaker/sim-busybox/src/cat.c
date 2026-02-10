@@ -111,7 +111,6 @@ void execute_cat(int argc, char *args[10])
     
     if (i == argc) 
     {
-        // 没有文件参数，从标准输入读取
         char buffer[1024];
         int line_num = 1;
         
