@@ -1,5 +1,5 @@
-#ifndef CAT_CMD_H
-#define CAT_CMD_H
+#ifndef CAT_H
+#define CAT_H
 
 void execute_cat(int argc, char *args[10]);
 

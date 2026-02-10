@@ -1,5 +1,5 @@
-#ifndef TOUCH_CMD_H
-#define TOUCH_CMD_H
+#ifndef TOUCH_H
+#define TOUCH_H
 
 void execute_touch(int argc, char *args[10]);
 
