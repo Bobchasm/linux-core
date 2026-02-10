@@ -4,6 +4,7 @@
 #include <sys/mount.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/sysmacros.h>
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
@@ -63,15 +64,13 @@ char* get_classify_suffix(mode_t mode)
     return "";
 }
 
-void printSimHelp()
+void ls_printSimHelp()
 {
     printf("  ls [options]        List directory contents\n");
     printf("    -a, -A, -l, -h, -F, -G, --help\n");
 }
 
-
-
-void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt, int is_G_opt) 
+void sim_ls(const char *dirname, int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt, int is_G_opt) 
 {
     DIR *dir;
     struct dirent *entry;
@@ -80,10 +79,10 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
     int file_count = 0;
     int displayed_count = 0;
     
-    dir = opendir(".");
+    dir = opendir(dirname);
     if (!dir) 
     {
-        printf("ls: cannot open directory: %s\n", strerror(errno));
+        printf("ls: cannot open directory '%s': %s\n", dirname, strerror(errno));
         return;
     }
 
@@ -97,7 +96,11 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
             if (is_A_opt && (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0))
                 continue;
                 
-            if (stat(entry->d_name, &st) == 0) 
+            // 构建完整路径用于 stat
+            char fullpath[PATH_MAX];
+            snprintf(fullpath, sizeof(fullpath), "%s/%s", dirname, entry->d_name);
+            
+            if (stat(fullpath, &st) == 0) 
             {
                 total_blocks += st.st_blocks;
                 file_count++;
@@ -116,8 +119,12 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
         if (is_A_opt && (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0))
             continue;
 
+        // 构建完整路径
+        char fullpath[PATH_MAX];
+        snprintf(fullpath, sizeof(fullpath), "%s/%s", dirname, entry->d_name);
+        
         // 获取文件信息
-        int stat_ok = (stat(entry->d_name, &st) == 0);
+        int stat_ok = (stat(fullpath, &st) == 0);
         
         if (is_l_opt && stat_ok) 
         {
@@ -144,12 +151,12 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
             if (pwd)
                 printf(" %-8s", pwd->pw_name);
             else
-                printf(" %-8u", st.st_uid);
+                printf(" %-8u", (unsigned int)st.st_uid);
                 
             if (grp)
                 printf(" %-8s", grp->gr_name);
             else
-                printf(" %-8u", st.st_gid);
+                printf(" %-8u", (unsigned int)st.st_gid);
             
             // 文件大小
             if (S_ISDIR(st.st_mode))
@@ -161,7 +168,7 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
                 if (is_h_opt)
                     printf(" %8s", opt_h(st.st_size));
                 else
-                    printf(" %8lu", st.st_size);
+                    printf(" %8lu", (unsigned long)st.st_size);
             }
             
             // 修改时间
@@ -175,8 +182,6 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
                 strftime(time_buf, sizeof(time_buf), "%b %d %H:%M", mod_time);
             printf(" %s", time_buf);
             
-            // 文件名 
-            is_G_opt = 1;
             if (is_G_opt) 
             {
                 const char *color_code = "";
@@ -235,17 +240,20 @@ void sim_ls(int is_a_opt, int is_A_opt, int is_l_opt, int is_h_opt, int is_F_opt
     closedir(dir);
 }
 
-
 void excute_ls(int argc, char *args[10])
 {
-    int is_a_opt = 0;
-    int is_A_opt = 0;
-    int is_l_opt = 0;
-    int is_h_opt = 0;
-    int is_F_opt = 0;
-    int is_G_opt = 0;
+    int is_a_opt = 0;   // 所有文件和目录
+    int is_A_opt = 0;   // 排除 . , .. 的所有文件和目录
+    int is_l_opt = 0;   // 详细列表信息
+    int is_h_opt = 0;   // 可读格式的文件大小
+    int is_F_opt = 0;   // 文件名后添加类型标识符
+    int is_G_opt = 0;   // 启用彩色输出(直接默认设为1了)
     int help = 0;
-
+    
+    // 存储要列出的目录
+    char *directories[10];
+    int dir_count = 0;
+    
     int i;
     for (i = 1; i < argc; i++) 
     {
@@ -285,7 +293,15 @@ void excute_ls(int argc, char *args[10])
             }
         } 
         else
-            printf("ls: directory '%s' not supported yet, using current directory\n", args[i]);
+        {
+            if (dir_count < 10)
+                directories[dir_count++] = args[i];
+            else 
+            {
+                printf("ls: too many directories specified\n");
+                return;
+            }
+        }
     }
         
     if (help) 
@@ -302,6 +318,126 @@ void excute_ls(int argc, char *args[10])
         printf("  --help display this help\n");
         return;
     }
+    
+    if (dir_count == 0)
+        directories[dir_count++] = ".";
+    
+    for (i = 0; i < dir_count; i++) 
+    {
+        if (dir_count > 1)
+            printf("\n%s:\n", directories[i]);
         
-    sim_ls(is_a_opt, is_A_opt, is_l_opt, is_h_opt, is_F_opt, 1);
+        struct stat st;
+        if (stat(directories[i], &st) == 0) 
+        {
+            if (S_ISDIR(st.st_mode)) 
+                sim_ls(directories[i], is_a_opt, is_A_opt, is_l_opt, is_h_opt, is_F_opt, 1);
+
+            else 
+            {
+                // 文件直接显示文件名
+                if (is_l_opt) 
+                {
+                    // 长格式
+                    char type_char = get_file_type_char(st.st_mode);
+                    printf("%c", type_char);
+                    printf((st.st_mode & S_IRUSR) ? "r" : "-");
+                    printf((st.st_mode & S_IWUSR) ? "w" : "-");
+                    printf((st.st_mode & S_IXUSR) ? "x" : "-");
+                    printf((st.st_mode & S_IRGRP) ? "r" : "-");
+                    printf((st.st_mode & S_IWGRP) ? "w" : "-");
+                    printf((st.st_mode & S_IXGRP) ? "x" : "-");
+                    printf((st.st_mode & S_IROTH) ? "r" : "-");
+                    printf((st.st_mode & S_IWOTH) ? "w" : "-");
+                    printf((st.st_mode & S_IXOTH) ? "x" : "-");
+                    
+                    printf(" %2lu", st.st_nlink);
+                    
+                    struct passwd *pwd = getpwuid(st.st_uid);
+                    struct group *grp = getgrgid(st.st_gid);
+                    
+                    if (pwd)
+                        printf(" %-8s", pwd->pw_name);
+                    else
+                        printf(" %-8u", (unsigned int)st.st_uid);
+                        
+                    if (grp)
+                        printf(" %-8s", grp->gr_name);
+                    else
+                        printf(" %-8u", (unsigned int)st.st_gid);
+                    
+                    if (S_ISDIR(st.st_mode))
+                        printf("       -");
+                    else if (S_ISCHR(st.st_mode) || S_ISBLK(st.st_mode))
+                        printf(" %3u,%3u", major(st.st_rdev), minor(st.st_rdev));
+                    else 
+                    {
+                        if (is_h_opt)
+                            printf(" %8s", opt_h(st.st_size));
+                        else
+                            printf(" %8lu", (unsigned long)st.st_size);
+                    }
+                    
+                    char time_buf[20];
+                    time_t now = time(NULL);
+                    struct tm *mod_time = localtime(&st.st_mtime);
+                    
+                    if (now - st.st_mtime > 15552000)
+                        strftime(time_buf, sizeof(time_buf), "%b %d  %Y", mod_time);
+                    else
+                        strftime(time_buf, sizeof(time_buf), "%b %d %H:%M", mod_time);
+                    printf(" %s", time_buf);
+                    
+                    if (is_G_opt) 
+                    {
+                        const char *color_code = "";
+                        if (S_ISDIR(st.st_mode))
+                            color_code = "\033[1;34m";
+                        else if (S_ISLNK(st.st_mode))
+                            color_code = "\033[1;36m";
+                        else if (st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH))
+                            color_code = "\033[1;32m";
+                        else if (S_ISCHR(st.st_mode) || S_ISBLK(st.st_mode))
+                            color_code = "\033[1;33m";
+                            
+                        printf(" %s%s\033[0m", color_code, directories[i]);
+                    }
+                    else
+                        printf(" %s", directories[i]);
+                    
+                    if (is_F_opt)
+                        printf("%s", get_classify_suffix(st.st_mode));
+                    
+                    printf("\n");
+                } 
+                else 
+                {
+                    // 短格式
+                    if (is_G_opt) 
+                    {
+                        const char *color_code = "";
+                        if (S_ISDIR(st.st_mode))
+                            color_code = "\033[1;34m";
+                        else if (S_ISLNK(st.st_mode))
+                            color_code = "\033[1;36m";
+                        else if (st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH))
+                            color_code = "\033[1;32m";
+                        else if (S_ISCHR(st.st_mode) || S_ISBLK(st.st_mode))
+                            color_code = "\033[1;33m";
+                            
+                        printf("%s%s\033[0m", color_code, directories[i]);
+                    } 
+                    else
+                        printf("%s", directories[i]);
+                    
+                    if (is_F_opt)
+                        printf("%s", get_classify_suffix(st.st_mode));
+                    
+                    printf("\n");
+                }
+            }
+        } 
+        else
+            printf("ls: cannot access '%s': %s\n", directories[i], strerror(errno));
+    }
 }

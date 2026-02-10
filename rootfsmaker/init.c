@@ -13,6 +13,7 @@
 #include <errno.h>
 
 #include "ls.h"
+#include "echo.h"
 
 static void setup_stdio(void)
 {
@@ -63,7 +64,8 @@ void parse_and_execute(char *cmd)
     /* 执行指令 */
     if (strcmp(args[0], "ls") == 0) 
         excute_ls(argc,args);
-
+    else if (strcmp(args[0], "echo") == 0)
+        execute_echo(argc,args);
 
 
 
@@ -81,7 +83,8 @@ void parse_and_execute(char *cmd)
     else if (strcmp(args[0], "help") == 0) 
     {
         printf("Available commands:\n");
-        printSimHelp();
+        ls_printSimHelp();
+        echo_printSimHelp();
 
         
         printf("  help                Show this help\n");
