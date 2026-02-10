@@ -15,26 +15,37 @@ KERNEL_IMAGE := ../linux-2.6.24/arch/x86/boot/bzImage
 # 根文件系统
 ROOTFS := initramfs.cpio.gz
 
+# sim-busybox 对象文件
+SIMBUSYBOX_OBJ_DIR = sim-busybox/obj
+
 # 主程序
 TARGET = init
 MAIN_SRC = init.c
 MAIN_OBJ = $(MAIN_SRC:.c=.o)
 
-# 自己实现的简易 busybox
-SHELL_DIR = sim-busybox
-SHELL_SRCS = $(wildcard $(SHELL_DIR)/*.c)
-SHELL_OBJS = $(SHELL_SRCS:.c=.o)
+# 简易busybox
+SIMBUSYBOX_SRC_DIR = sim-busybox/src
+SIMBUSYBOX_SRCS = $(wildcard $(SIMBUSYBOX_SRC_DIR)/*.c)
+SIMBUSYBOX_OBJS = $(patsubst $(SIMBUSYBOX_SRC_DIR)/%.c,$(SIMBUSYBOX_OBJ_DIR)/%.o,$(SIMBUSYBOX_SRCS))
 
 # 所有对象文件
-OBJS = $(MAIN_OBJ) $(SHELL_OBJS)
+OBJS = $(MAIN_OBJ) $(SIMBUSYBOX_OBJS)
 
 # 构建规则
-all: $(TARGET)
+all: $(SIMBUSYBOX_OBJ_DIR) $(TARGET)
+
+# 创建 sim-busybox 对象目录
+$(SIMBUSYBOX_OBJ_DIR):
+	mkdir -p $(SIMBUSYBOX_OBJ_DIR)
 
 $(TARGET): $(OBJS)
 	$(CC) $(LDFLAGS) -o $@ $(OBJS)
 
 %.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(SIMBUSYBOX_OBJ_DIR)/%.o: $(SIMBUSYBOX_SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # 根文件系统构建
@@ -63,6 +74,7 @@ bb_run: $(ROOTFS)
 
 # 清理
 clean:
-	rm -f $(TARGET) $(OBJS) $(ROOTFS)
+	rm -rf $(SIMBUSYBOX_OBJ_DIR)
+	rm -f $(TARGET) $(MAIN_OBJ) $(ROOTFS)
 
 .PHONY: all clean init_rootfs bb_rootfs init_run bb_run

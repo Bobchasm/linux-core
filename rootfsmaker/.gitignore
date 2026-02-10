@@ -3,3 +3,4 @@
 initramfs.cpio.gz
 rootfs
 busybox-1_5_stable/
+**/obj
