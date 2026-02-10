@@ -12,8 +12,9 @@
 #include <grp.h>
 #include <errno.h>
 
-#include "ls.h"
-#include "echo.h"
+#include "_ls.h"
+#include "_echo.h"
+#include "_pwd.h"
 
 static void setup_stdio(void)
 {
@@ -66,6 +67,8 @@ void parse_and_execute(char *cmd)
         excute_ls(argc,args);
     else if (strcmp(args[0], "echo") == 0)
         execute_echo(argc,args);
+    else if (strcmp(args[0], "pwd") == 0)
+        execute_pwd(argc,args);
 
 
 
@@ -85,6 +88,7 @@ void parse_and_execute(char *cmd)
         printf("Available commands:\n");
         ls_printSimHelp();
         echo_printSimHelp();
+        pwd_printSimHelp();
 
         
         printf("  help                Show this help\n");
