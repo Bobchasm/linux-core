@@ -21,7 +21,7 @@ void ps_help(void)
 void ps_printSimHelp()
 {
     printf("  ps [options]        Display information about processes\n");
-    printf("     --help\n");
+    printf("     -e, -f, -l, --help\n");
 }
 
 

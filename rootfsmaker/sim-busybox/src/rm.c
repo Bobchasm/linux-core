@@ -22,7 +22,7 @@ void rm_help(void)
 void rm_printSimHelp()
 {
     printf("  rm [options]        Remove (unlink) the FILE(s)\n");
-    printf("     --help\n");
+    printf("     -r, -f, -i, -v --help\n");
 }
 
 

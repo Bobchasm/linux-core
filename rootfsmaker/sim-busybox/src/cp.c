@@ -26,7 +26,7 @@ void cp_help(void)
 void cp_printSimHelp()
 {
     printf("  cp [options]        Copy SOURCE to DEST\n");
-    printf("     --help\n");
+    printf("     -r, -f, -v, -p, --help\n");
 }
 
 

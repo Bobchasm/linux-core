@@ -20,7 +20,7 @@ void mv_help(void)
 void mv_printSimHelp()
 {
     printf("  mv [options]        Rename SOURCE to DEST\n");
-    printf("     --help\n");
+    printf("     -f, -v, --help\n");
 }
 
 

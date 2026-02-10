@@ -25,6 +25,9 @@
 #include "_ps.h"
 #include "_cp.h"
 #include "_mv.h"
+#include "_tree.h"
+#include "_grep.h"
+#include "_find.h"
 
 static void setup_stdio(void)
 {
@@ -97,6 +100,12 @@ void parse_and_execute(char *cmd)
         execute_cp(argc,args);
     else if (strcmp(args[0], "mv") == 0)
         execute_mv(argc,args);
+    else if (strcmp(args[0], "tree") == 0)
+        execute_tree(argc,args);
+    else if (strcmp(args[0], "grep") == 0)
+        execute_grep(argc,args);
+    else if (strcmp(args[0], "find") == 0)
+        execute_find(argc,args);
 
 
 
@@ -127,8 +136,9 @@ void parse_and_execute(char *cmd)
         ps_printSimHelp();
         cp_printSimHelp();
         mv_printSimHelp();
-
-        
+        tree_printSimHelp();
+        grep_printSimHelp();
+        find_printSimHelp();
         printf("  help                Show this help\n");
         printf("  exit                Exit shell\n");
     }
