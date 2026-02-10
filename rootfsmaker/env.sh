@@ -1,4 +1,4 @@
-export PROJECT_PATH=/home/youmeng/linux-kernel/rootfs_maker
+export PROJECT_PATH=/home/chasm/linux-core/rootfsmaker
 
 export CONFIG_PREFIX=$PROJECT_PATH/rootfs
 export SYSROOT=$PROJECT_PATH/rootfs_template

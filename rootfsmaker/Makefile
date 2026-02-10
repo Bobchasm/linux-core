@@ -4,9 +4,9 @@ CC = gcc-4.1
 # 编译选项
 ARCH_FLAGS = -m32
 OPT_FLAGS = -O2
-#LINK_FLAGS = -static -s
+# LINK_FLAGS = -static -s
 LINK_FLAGS =
-CFLAGS = $(ARCH_FLAGS) $(OPT_FLAGS) $(LINK_FLAGS)
+CFLAGS = $(ARCH_FLAGS) $(OPT_FLAGS) $(LINK_FLAGS) -I./shell/include
 LDFLAGS = $(ARCH_FLAGS) $(LINK_FLAGS)
 
 # 内核地址
@@ -15,10 +15,18 @@ KERNEL_IMAGE := ../linux-2.6.24/arch/x86/boot/bzImage
 # 根文件系统
 ROOTFS := initramfs.cpio.gz
 
-# 项目设置
+# 主程序
 TARGET = init
-SRCS = init.c
-OBJS = $(SRCS:.c=.o)
+MAIN_SRC = init.c
+MAIN_OBJ = $(MAIN_SRC:.c=.o)
+
+# Shell 模块
+SHELL_DIR = shell
+SHELL_SRCS = $(wildcard $(SHELL_DIR)/*.c)
+SHELL_OBJS = $(SHELL_SRCS:.c=.o)
+
+# 所有对象文件
+OBJS = $(MAIN_OBJ) $(SHELL_OBJS)
 
 # 构建规则
 all: $(TARGET)
@@ -29,6 +37,7 @@ $(TARGET): $(OBJS)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# 根文件系统构建
 init_rootfs: $(TARGET)
 	sudo rm rootfs -rf
 	sudo cp rootfs_template rootfs -rf
@@ -41,8 +50,12 @@ bb_rootfs:
 	cd busybox-1_5_stable && make install CONFIG_PREFIX=../rootfs
 	cd rootfs && find . | cpio -o -H newc | gzip > ../$(ROOTFS)
 
-#运行
-init_run: $(ROOTFS)
+# 运行
+init_run:
+	make clean
+	make
+	cp init rootfs
+	cd rootfs && find . | cpio -o -H newc | gzip > ../$(ROOTFS) && cd ..
 	qemu-system-i386 -kernel $(KERNEL_IMAGE) -initrd $(ROOTFS) -append "console=ttyS0 rdinit=/init" -m 256M -nographic
 
 bb_run: $(ROOTFS)
@@ -52,4 +65,4 @@ bb_run: $(ROOTFS)
 clean:
 	rm -f $(TARGET) $(OBJS) $(ROOTFS)
 
-.PHONY: all clean run rootfs
+.PHONY: all clean init_rootfs bb_rootfs init_run bb_run

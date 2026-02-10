@@ -3,7 +3,16 @@
 #include <fcntl.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/types.h>
+#include <dirent.h>
+#include <string.h>
+#include <stdlib.h>
+#include <time.h>
+#include <pwd.h>
+#include <grp.h>
 #include <errno.h>
+
+#include "ls.h"
 
 static void setup_stdio(void)
 {
@@ -33,6 +42,88 @@ static void early_mounts(void)
         _exit(1);
 }
 
+
+
+void parse_and_execute(char *cmd) 
+{
+    char *args[10];
+    int argc = 0;
+    char *token = strtok(cmd, " \t\n");
+
+    while (token && argc < 10) 
+    {
+        args[argc++] = token;
+        token = strtok(NULL, " \t\n");
+    }
+    if (argc == 0) return;
+
+    args[argc] = NULL;
+
+
+    /* 执行指令 */
+    if (strcmp(args[0], "ls") == 0) 
+        excute_ls(argc,args);
+
+
+
+
+
+
+
+
+
+    else if (strcmp(args[0], "exit") == 0) 
+    {
+        // PID 1 不能退出，仅模拟
+        printf("Exiting shell\n");
+        for (;;) sleep(1);
+    } 
+    else if (strcmp(args[0], "help") == 0) 
+    {
+        printf("Available commands:\n");
+        printSimHelp();
+
+        
+        printf("  help                Show this help\n");
+        printf("  exit                Exit shell\n");
+    }
+    else 
+    {
+        printf("Unknown command: %s\n", args[0]);
+        printf("Type 'help' for available commands.\n");
+    }
+}
+
+void sim_shell(void) 
+{
+    char buf[256];
+
+    printf("\n");
+    printf("=====================================\n");
+    printf("    Simple Shell (PID 1) Started    \n");
+    printf("=====================================\n");
+    printf("Type 'help' for available commands.\n");
+
+    while (1) 
+    {
+        printf("# ");
+        fflush(stdout);
+        if (fgets(buf, sizeof(buf), stdin) == NULL) 
+        {
+            clearerr(stdin);
+            printf("\n");
+            continue;
+        }
+
+        buf[strcspn(buf, "\n")] = 0;
+
+        if (strlen(buf) == 0)
+            continue;
+
+        parse_and_execute(buf);
+    }
+}
+
 int main(void)
 {
     setup_stdio();
@@ -42,7 +133,8 @@ int main(void)
     printf("Hello World from glibc dynamic init!\n");
     fflush(stdout);
 
-    /* PID 1 不能退出 */
+    sim_shell();
+
     for (;;)
         sleep(1);
 
