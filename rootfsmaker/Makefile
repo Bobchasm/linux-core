@@ -6,7 +6,7 @@ ARCH_FLAGS = -m32
 OPT_FLAGS = -O2
 # LINK_FLAGS = -static -s
 LINK_FLAGS =
-CFLAGS = $(ARCH_FLAGS) $(OPT_FLAGS) $(LINK_FLAGS) -I./shell/include
+CFLAGS = $(ARCH_FLAGS) $(OPT_FLAGS) $(LINK_FLAGS) -I./sim-busybox/include
 LDFLAGS = $(ARCH_FLAGS) $(LINK_FLAGS)
 
 # 内核地址
@@ -20,8 +20,8 @@ TARGET = init
 MAIN_SRC = init.c
 MAIN_OBJ = $(MAIN_SRC:.c=.o)
 
-# Shell 模块
-SHELL_DIR = shell
+# 自己实现的简易 busybox
+SHELL_DIR = sim-busybox
 SHELL_SRCS = $(wildcard $(SHELL_DIR)/*.c)
 SHELL_OBJS = $(SHELL_SRCS:.c=.o)
 

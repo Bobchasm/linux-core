@@ -17,6 +17,10 @@
 #include "_echo.h"
 #include "_pwd.h"
 #include "_clear.h"
+#include "_cd.h"
+#include "_cat.h"
+#include "_mkdir.h"
+#include "_touch.h"
 
 static void setup_stdio(void)
 {
@@ -75,6 +79,12 @@ void parse_and_execute(char *cmd)
         execute_clear(argc,args);
     else if (strcmp(args[0], "cd") == 0)
         execute_cd(argc,args);
+    else if (strcmp(args[0], "cat") == 0)
+        execute_cat(argc,args);
+    else if (strcmp(args[0], "mkdir") == 0)
+        execute_mkdir(argc,args);
+    else if (strcmp(args[0], "touch") == 0)
+        execute_touch(argc,args);
 
 
 
@@ -97,6 +107,9 @@ void parse_and_execute(char *cmd)
         pwd_printSimHelp();
         clear_printSimHelp();
         cd_printSimHelp();
+        cat_printSimHelp();
+        mkdir_printSimHelp();
+        touch_printSimHelp();
 
         
         printf("  help                Show this help\n");
