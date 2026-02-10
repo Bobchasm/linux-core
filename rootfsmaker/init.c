@@ -21,6 +21,10 @@
 #include "_cat.h"
 #include "_mkdir.h"
 #include "_touch.h"
+#include "_rm.h"
+#include "_ps.h"
+#include "_cp.h"
+#include "_mv.h"
 
 static void setup_stdio(void)
 {
@@ -85,6 +89,15 @@ void parse_and_execute(char *cmd)
         execute_mkdir(argc,args);
     else if (strcmp(args[0], "touch") == 0)
         execute_touch(argc,args);
+    else if (strcmp(args[0], "rm") == 0)
+        execute_rm(argc,args);
+    else if (strcmp(args[0], "ps") == 0)
+        execute_ps(argc,args);
+    else if (strcmp(args[0], "cp") == 0)
+        execute_cp(argc,args);
+    else if (strcmp(args[0], "mv") == 0)
+        execute_mv(argc,args);
+
 
 
 
@@ -110,6 +123,10 @@ void parse_and_execute(char *cmd)
         cat_printSimHelp();
         mkdir_printSimHelp();
         touch_printSimHelp();
+        rm_printSimHelp();
+        ps_printSimHelp();
+        cp_printSimHelp();
+        mv_printSimHelp();
 
         
         printf("  help                Show this help\n");
