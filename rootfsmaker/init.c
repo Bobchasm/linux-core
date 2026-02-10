@@ -15,6 +15,7 @@
 #include "_ls.h"
 #include "_echo.h"
 #include "_pwd.h"
+#include "_clear.h"
 
 static void setup_stdio(void)
 {
@@ -69,6 +70,8 @@ void parse_and_execute(char *cmd)
         execute_echo(argc,args);
     else if (strcmp(args[0], "pwd") == 0)
         execute_pwd(argc,args);
+    else if (strcmp(args[0], "clear") == 0)
+        execute_clear(argc,args);
 
 
 
@@ -89,6 +92,7 @@ void parse_and_execute(char *cmd)
         ls_printSimHelp();
         echo_printSimHelp();
         pwd_printSimHelp();
+        clear_printSimHelp();
 
         
         printf("  help                Show this help\n");

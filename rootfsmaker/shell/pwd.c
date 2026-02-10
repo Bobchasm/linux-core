@@ -15,7 +15,7 @@ void pwd_help(void)
 
 void pwd_printSimHelp()
 {
-    printf("  pwd [options]        List directory contents\n");
+    printf("  pwd [options]        Print the current working directory\n");
     printf("    -L, -P, --help\n");
 }
 

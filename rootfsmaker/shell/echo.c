@@ -19,7 +19,7 @@ void echo_help(void)
 
 void echo_printSimHelp()
 {
-    printf("  echo [options]        List directory contents\n");
+    printf("  echo [options]        Display a line of text\n");
     printf("    -n, -e, -E, --help\n");
 }
 
