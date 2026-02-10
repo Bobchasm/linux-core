@@ -11,6 +11,7 @@
 #include <pwd.h>
 #include <grp.h>
 #include <errno.h>
+#include <limits.h>
 
 #include "_ls.h"
 #include "_echo.h"
@@ -72,6 +73,8 @@ void parse_and_execute(char *cmd)
         execute_pwd(argc,args);
     else if (strcmp(args[0], "clear") == 0)
         execute_clear(argc,args);
+    else if (strcmp(args[0], "cd") == 0)
+        execute_cd(argc,args);
 
 
 
@@ -93,6 +96,7 @@ void parse_and_execute(char *cmd)
         echo_printSimHelp();
         pwd_printSimHelp();
         clear_printSimHelp();
+        cd_printSimHelp();
 
         
         printf("  help                Show this help\n");
@@ -108,6 +112,7 @@ void parse_and_execute(char *cmd)
 void sim_shell(void) 
 {
     char buf[256];
+    char cwd[PATH_MAX];
 
     printf("\n");
     printf("=====================================\n");
@@ -117,8 +122,13 @@ void sim_shell(void)
 
     while (1) 
     {
-        printf("# ");
-        fflush(stdout);
+        if (getcwd(cwd, sizeof(cwd)) != NULL)
+            printf("[%s] # ", cwd);
+        else 
+            printf("[?] # ");
+        
+
+
         if (fgets(buf, sizeof(buf), stdin) == NULL) 
         {
             clearerr(stdin);
