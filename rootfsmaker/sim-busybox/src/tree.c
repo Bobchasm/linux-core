@@ -74,7 +74,6 @@ void print_tree(const char *dirpath, int depth, int max_depth, int show_all, int
         namelist[count++] = namelist[i];
     }
     
-    // 排序后处理
     for (i = 0; i < count; i++) 
     {
         char fullpath[1024];

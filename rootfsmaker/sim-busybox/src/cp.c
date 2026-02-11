@@ -20,7 +20,6 @@ void cp_help(void)
     printf("  -r, -R   copy directories recursively\n");
     printf("  -f       force copy (overwrite existing)\n");
     printf("  -v       explain what is being done\n");
-    printf("  -p       preserve file attributes (not fully implemented)\n");
     printf("  --help   display this help\n");
 }
 
@@ -83,7 +82,6 @@ int copy_file(const char *src, const char *dst, int force, int verbose, int pres
     close(src_fd);
     close(dst_fd);
     
-    // 尝试保留属性（简化版）
     if (preserve) 
     {
         struct stat src_st;
